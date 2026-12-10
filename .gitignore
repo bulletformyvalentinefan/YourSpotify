@@ -29,6 +29,14 @@ go.work.sum
 # env file
 .env
 
+# Build artifacts
+backend/build/
+frontend/dist/
+
+# Bun
+node_modules/
+.bun/
+
 # Editor/IDE
 # .idea/
 # .vscode/
