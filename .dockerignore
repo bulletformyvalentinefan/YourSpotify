@@ -1,0 +1,7 @@
+.git
+terraform
+backend/build
+frontend/dist
+**/.terraform
+**/*.tfstate*
+**/*.tfplan
