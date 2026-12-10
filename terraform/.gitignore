@@ -1,0 +1,27 @@
+# Terraform
+.terraform/
+.terraform.tfstate.lock.info
+
+# State
+*.tfstate
+*.tfstate.*
+
+# Plans
+*.tfplan
+tfplan
+tfplan.*
+
+# Logs and overrides
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config
+.terraformrc
+terraform.rc
+
+# Nota: terraform.tfvars sí se commitea (solo valores no secretos).
+# Terraform >= 1.10 guarda el lock del state en .terraform.tfstate.lock.info
