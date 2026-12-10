@@ -1,0 +1,8 @@
+{
+  "name": "yourspotify-frontend",
+  "private": true,
+  "scripts": {
+    "dev": "bun dev.ts",
+    "build": "bun build ./index.html --outdir=./dist --minify"
+  }
+}
