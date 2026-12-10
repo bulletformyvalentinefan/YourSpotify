@@ -1,0 +1,99 @@
+name: infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy o destroy"
+        type: choice
+        required: true
+        default: deploy
+        options:
+          - deploy
+          - destroy
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: infrastructure-production
+  cancel-in-progress: false
+
+jobs:
+  infrastructure:
+    name: ${{ inputs.action }} production
+    runs-on: ubuntu-latest
+    environment: production
+
+    defaults:
+      run:
+        working-directory: terraform/environments/production
+
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_VAR_alarm_email: ${{ secrets.ALARM_EMAIL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      # El destroy también lo necesita: filebase64sha256(zip_path) se evalúa.
+      - name: Build Lambda artifact
+        working-directory: backend
+        run: make zip
+
+      - uses: oven-sh/setup-bun@v2
+        if: inputs.action == 'deploy'
+        with:
+          bun-version: latest
+
+      - name: Build frontend
+        if: inputs.action == 'deploy'
+        working-directory: frontend
+        run: bun run build
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Terraform init
+        run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Plan deploy
+        if: inputs.action == 'deploy'
+        run: terraform plan -out=tfplan
+
+      - name: Apply deploy
+        if: inputs.action == 'deploy'
+        run: terraform apply tfplan
+
+      - name: Sync frontend
+        if: inputs.action == 'deploy'
+        run: |
+          BUCKET=$(terraform output -raw bucket_name)
+          DISTRIBUTION_ID=$(terraform output -raw distribution_id)
+          aws s3 sync ../../../frontend/dist "s3://$BUCKET" --delete
+          aws cloudfront create-invalidation \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/*"
+
+      - name: Plan destroy
+        if: inputs.action == 'destroy'
+        run: terraform plan -destroy -out=destroy.tfplan
+
+      - name: Apply destroy
+        if: inputs.action == 'destroy'
+        run: terraform apply destroy.tfplan
