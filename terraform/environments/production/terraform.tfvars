@@ -1,4 +1,4 @@
-region              = "us-east-1"
+region              = "us-east-2"
 name_prefix         = "yourspotify"
 bucket_prefix       = "yourspotify-site"
 force_destroy       = true

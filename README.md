@@ -16,7 +16,7 @@ La aplicación se compone de dos planos que comparten un único punto de entrada
 - **Intermediación obligatoria:** El navegador nunca contacta a Deezer. Esto resuelve tres limitaciones reales: la API no habilita CORS, la cuota se aplica por dirección IP y todas las invocaciones de Lambda comparten la misma, y los errores de cuota llegan con HTTP 200, por lo que el backend debe inspeccionar el cuerpo de la respuesta y no solo el código de estado.
 - **Caché en el borde:** CloudFront cachea las búsquedas con una clave basada en el término normalizado (TTL: 1 hora). Deezer limita a 50 peticiones cada 5 segundos por IP; como todas las invocaciones de Lambda salen con la misma, el caché deja de ser una optimización y pasa a ser un requisito de diseño. Las consultas repetidas no generan tráfico hacia Deezer.
 - **Ausencia de zonas de disponibilidad (AZ):** No se delimitan AZs porque todos los recursos son servicios gestionados serverless que distribuyen su alta disponibilidad de forma nativa.
-- **Servicios globales vs. regionales:** CloudFront, IAM y Budgets operan a nivel global; Lambda, API Gateway, S3 y CloudWatch se ejecutan regionalmente en `us-east-1`.
+- **Servicios globales vs. regionales:** CloudFront, IAM y Budgets operan a nivel global; Lambda, API Gateway, S3 y CloudWatch se ejecutan regionalmente en `us-east-2`.
 
 ---
 

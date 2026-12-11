@@ -1,4 +1,4 @@
-region            = "us-east-1"
+region            = "us-east-2"
 project           = "yourspotify"
 github_repository = "bulletformyvalentinefan/yourspotify"
 
