@@ -11,6 +11,10 @@ on:
         options:
           - deploy
           - destroy
+      confirm:
+        description: "Para destroy, escribí destroy"
+        type: string
+        required: false
 
 permissions:
   id-token: write
@@ -23,6 +27,7 @@ concurrency:
 jobs:
   infrastructure:
     name: ${{ inputs.action }} production
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
 
@@ -89,6 +94,12 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "$DISTRIBUTION_ID" \
             --paths "/*"
+
+      - name: Confirm destroy
+        if: inputs.action == 'destroy' && inputs.confirm != 'destroy'
+        run: |
+          echo "Cancelado: escribí 'destroy' en el input confirm."
+          exit 1
 
       - name: Plan destroy
         if: inputs.action == 'destroy'

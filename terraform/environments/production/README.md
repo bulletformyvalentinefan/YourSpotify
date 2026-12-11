@@ -41,8 +41,12 @@ El workflow `infrastructure` tiene un selector `deploy`/`destroy`:
 
 - `deploy`: build del zip arm64, build del frontend con Bun, `plan`, `apply`, `s3 sync` e invalidación.
 - `destroy`: `plan -destroy` y `apply`. El bucket tiene `force_destroy = true` porque el sitio es reproducible.
+- `destroy` exige escribir `destroy` en el input de confirmación.
+- Solo corre desde `main`.
 
-Necesita las variables de repositorio `AWS_ROLE_ARN` y `TF_STATE_BUCKET`, el secret `ALARM_EMAIL` (opcional) y el environment `production` con reviewers.
+Necesita las variables de repositorio `AWS_ROLE_ARN` y `TF_STATE_BUCKET`, el secret `ALARM_EMAIL` (opcional) y el environment `production` (sin reviewers en el plan actual).
+
+El plan gratuito de GitHub no permite required reviewers en repos privados. El environment existe sin reglas; la protección real es que el workflow es manual, solo corre desde `main` y `destroy` pide confirmación. Si el repo pasa a público o a un plan pago, se pueden agregar reviewers.
 
 ## Notas
 

@@ -29,11 +29,12 @@ terraform output
 5. En GitHub:
 
 - Settings → Environments → New environment `production`.
-- Agregá required reviewers.
-- En Deployment branches, permití solo `main`.
+- Si el plan lo permite, agregá required reviewers y limitá las deployment branches a `main`.
+- En el plan gratuito con repo privado, GitHub no permite required reviewers: el workflow ya limita a `main` y `destroy` pide confirmación.
 - Settings → Secrets and variables → Actions → Variables:
   - `AWS_ROLE_ARN` = salida `deploy_role_arn`.
   - `TF_STATE_BUCKET` = salida `state_bucket_name`.
+- Secret opcional `ALARM_EMAIL` para las alertas de Lambda.
 
 ## Notas
 
