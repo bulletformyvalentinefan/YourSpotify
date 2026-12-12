@@ -91,6 +91,16 @@ jobs:
         if: inputs.action == 'deploy'
         run: terraform apply tfplan
 
+      # Un apply que no escribe state es un fallo silencioso: los recursos
+      # quedan huérfanos y el destroy posterior no los ve.
+      - name: Verify state after apply
+        if: inputs.action == 'deploy'
+        run: |
+          if [ -z "$(terraform state list)" ]; then
+            echo "State is empty after apply; aborting." >&2
+            exit 1
+          fi
+
       - name: Sync frontend
         if: inputs.action == 'deploy'
         run: |
@@ -106,6 +116,16 @@ jobs:
         run: |
           echo "Cancelado: escribí 'destroy' en el input confirm."
           exit 1
+
+      # Evita el falso "No changes" cuando el state está vacío pero los
+      # recursos siguen existiendo.
+      - name: Verify state before destroy
+        if: inputs.action == 'destroy'
+        run: |
+          if [ -z "$(terraform state list)" ]; then
+            echo "State is empty; nothing tracked to destroy. Aborting." >&2
+            exit 1
+          fi
 
       - name: Plan destroy
         if: inputs.action == 'destroy'
