@@ -179,6 +179,7 @@ data "aws_iam_policy_document" "deploy" {
       "lambda:GetFunction",
       "lambda:GetFunctionConfiguration",
       "lambda:GetFunctionCodeSigningConfig",
+      "lambda:GetFunctionConcurrency",
       "lambda:UpdateFunctionCode",
       "lambda:UpdateFunctionConfiguration",
       "lambda:AddPermission",
@@ -328,6 +329,7 @@ data "aws_iam_policy_document" "deploy" {
       "sns:Subscribe",
       "sns:Unsubscribe",
       "sns:GetSubscriptionAttributes",
+      "sns:SetSubscriptionAttributes",
       "sns:ListSubscriptionsByTopic",
     ]
 
