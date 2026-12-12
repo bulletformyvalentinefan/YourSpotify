@@ -10,10 +10,10 @@ variable "project" {
   default     = "yourspotify"
 }
 
-variable "github_repository" {
-  description = "GitHub repository allowed to assume the deploy role, as owner/repo."
+variable "github_subject_prefix" {
+  description = "Immutable OIDC subject prefix for this repository."
   type        = string
-  default     = "bulletformyvalentinefan/yourspotify"
+  default     = "repo:bulletformyvalentinefan@206936559/yourspotify@1491397525"
 }
 
 variable "budget_email" {
