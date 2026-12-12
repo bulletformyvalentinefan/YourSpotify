@@ -12,9 +12,10 @@ Crea:
 ## Pasos
 
 1. Configurá credenciales reales de AWS con permisos de administrador.
-2. Exportá el correo del budget (no se commitea):
+2. Exportá el correo del budget (obligatorio; no se commitea):
    ```bash
    export TF_VAR_budget_email="tu-correo@ejemplo.com"
+   # fish: set -gx TF_VAR_budget_email "tu-correo@ejemplo.com"
    ```
 3. Ejecutá:
 

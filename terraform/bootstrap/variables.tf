@@ -17,7 +17,6 @@ variable "github_repository" {
 }
 
 variable "budget_email" {
-  description = "Email for budget alerts. Leave empty to create the budget without notifications."
+  description = "Required. Email for budget alerts. Pass it through TF_VAR_budget_email; do not commit the address."
   type        = string
-  default     = ""
 }
