@@ -178,6 +178,7 @@ data "aws_iam_policy_document" "deploy" {
       "lambda:DeleteFunction",
       "lambda:GetFunction",
       "lambda:GetFunctionConfiguration",
+      "lambda:GetFunctionCodeSigningConfig",
       "lambda:UpdateFunctionCode",
       "lambda:UpdateFunctionConfiguration",
       "lambda:AddPermission",
@@ -204,6 +205,8 @@ data "aws_iam_policy_document" "deploy" {
       "apigateway:PATCH",
       "apigateway:DELETE",
       "apigateway:PUT",
+      "apigateway:TagResource",
+      "apigateway:UntagResource",
     ]
 
     resources = [
