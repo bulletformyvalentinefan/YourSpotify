@@ -1,9 +1,19 @@
+# Composición del entorno local.
+#
+# Orden lógico, aunque Terraform lo deduce por referencias:
+#   s3  -> edge
+#   api -> edge, observability
+#
+# `edge` recibe el bucket y el host/path de la API; `observability` recibe el
+# nombre de la función. Los módulos no saben que están en el emulador.
+
 module "s3" {
   source = "../../modules/s3-bucket"
 
   bucket_prefix = var.bucket_prefix
   force_destroy = var.force_destroy
 }
+
 module "api" {
   source = "../../modules/api"
 

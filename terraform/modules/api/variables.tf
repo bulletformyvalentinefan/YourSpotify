@@ -1,3 +1,5 @@
+# Entradas del módulo api.
+
 variable "name_prefix" {
   description = "Prefix for resource names."
   type        = string
@@ -13,6 +15,7 @@ variable "architecture" {
   type        = string
   default     = "x86_64"
 
+  # El emulador corre en el host (amd64); AWS producción usa arm64.
   validation {
     condition     = contains(["x86_64", "arm64"], var.architecture)
     error_message = "architecture must be x86_64 or arm64."

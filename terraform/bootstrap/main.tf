@@ -1,3 +1,9 @@
+# Bootstrap (una sola vez).
+#
+# Crea el state remoto, el OIDC de GitHub, el rol de deploy y el budget.
+# Se aplica con credenciales de administrador; el workflow no lo ejecuta.
+# El state de este directorio es local y no se commitea.
+
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 
@@ -5,6 +11,8 @@ data "aws_partition" "current" {}
 # State remoto
 # ---------------------------------------------------------------------------
 
+# State remoto: versionado, cifrado y privado. `force_destroy = false`
+# a propósito: destruir este bucket pierde la referencia al state.
 resource "aws_s3_bucket" "state" {
   bucket_prefix = "${var.project}-tfstate"
   force_destroy = false
@@ -56,6 +64,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "state" {
 # OIDC de GitHub
 # ---------------------------------------------------------------------------
 
+# Proveedor OIDC de GitHub. Los thumbprints corresponden a la cadena actual
+# de `token.actions.githubusercontent.com`; si STS empieza a rechazar el token,
+# hay que verificar/actualizar esta lista.
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
@@ -67,6 +78,11 @@ resource "aws_iam_openid_connect_provider" "github" {
   ]
 }
 
+# Trust restringido al repositorio.
+#
+# `github_subject_prefix` es el "immutable subject" de GitHub: incluye los IDs
+# de owner y repo, no solo el nombre. `environment:production` cubre el job que
+# usa environment; `ref:refs/heads/main` cubre un job que no lo usa.
 data "aws_iam_policy_document" "github_assume" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -136,6 +152,7 @@ data "aws_iam_policy_document" "deploy" {
   }
 
   # CloudFront es global y no permite acotar todas las acciones por ARN.
+  # Incluye distribución, OAC, cache policies e invalidaciones del deploy.
   statement {
     sid = "CloudFront"
 
@@ -170,6 +187,8 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["*"]
   }
 
+  # Ciclo de vida de la Lambda. Incluye las lecturas que el provider hace
+  # durante refresh: code signing config y concurrencia reservada.
   statement {
     sid = "Lambda"
 
@@ -197,6 +216,8 @@ data "aws_iam_policy_document" "deploy" {
     ]
   }
 
+  # API Gateway HTTP API: acciones genéricas del plano de control más tags
+  # (TagResource/UntagResource) que usa el stage.
   statement {
     sid = "ApiGateway"
 
@@ -255,6 +276,7 @@ data "aws_iam_policy_document" "deploy" {
     }
   }
 
+  # PassRole solo para el rol de la Lambda que crea el módulo api.
   statement {
     sid       = "IamPassRole"
     actions   = ["iam:PassRole"]
@@ -267,6 +289,7 @@ data "aws_iam_policy_document" "deploy" {
     }
   }
 
+  # Log group de la Lambda. DescribeLogGroups no admite resource-level.
   statement {
     sid = "Logs"
 
@@ -292,6 +315,7 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["*"]
   }
 
+  # Alarmas del proyecto. DescribeAlarms no admite resource-level.
   statement {
     sid = "CloudWatchAlarms"
 
@@ -315,6 +339,7 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["*"]
   }
 
+  # Topic y suscripción de la alarma.
   statement {
     sid = "Sns"
 
@@ -349,6 +374,9 @@ resource "aws_iam_role_policy" "deploy" {
 # Presupuesto (existe antes de aplicar producción)
 # ---------------------------------------------------------------------------
 
+# Budget account-wide de $5. Avisa al 20 % ($1) y al 100 % ($5).
+# `budget_email` es obligatorio y llega por `TF_VAR_budget_email` para no
+# commitear la dirección en el repo.
 resource "aws_budgets_budget" "monthly" {
   name         = "${var.project}-monthly"
   budget_type  = "COST"

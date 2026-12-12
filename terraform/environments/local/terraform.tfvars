@@ -1,7 +1,9 @@
+# Valores no secretos del entorno local.
+
 region            = "us-east-1"
 emulator_endpoint = "https://127.0.0.1:9297"
 
-# Coincide con el bucket que ya existe en el emulador: no lo reemplaza.
+# Prefijo estable: cambiar el valor reemplaza el bucket en el próximo apply.
 bucket_prefix = "bucket-yourspotify"
 force_destroy = true
 
@@ -10,4 +12,6 @@ lambda_zip          = "../../../backend/build/bootstrap-amd64.zip"
 lambda_architecture = "x86_64"
 throttle_burst      = 10
 throttle_rate       = 5
-alarm_email         = ""
+
+# El emulador no envía emails; la suscripción SNS queda deshabilitada.
+alarm_email = ""

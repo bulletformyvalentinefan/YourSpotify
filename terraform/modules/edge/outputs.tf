@@ -1,3 +1,5 @@
+# Salidas del módulo edge.
+
 output "distribution_id" {
   description = "CloudFront distribution ID."
   value       = aws_cloudfront_distribution.this.id

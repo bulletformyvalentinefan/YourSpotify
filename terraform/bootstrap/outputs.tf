@@ -1,3 +1,7 @@
+# Salidas del bootstrap.
+# `state_bucket_name` y `deploy_role_arn` se cargan en las variables de
+# GitHub; el ARN del OIDC y el nombre del budget sirven para verificar.
+
 output "state_bucket_name" {
   description = "S3 bucket for remote Terraform state. Use it in terraform init -backend-config."
   value       = aws_s3_bucket.state.bucket

@@ -23,6 +23,14 @@ terraform plan -out=tfplan
 terraform apply tfplan
 ```
 
+Verificá que el state tenga recursos:
+
+```bash
+terraform state list
+```
+
+Si sale vacío, el apply no quedó trackeado: no ejecutes `destroy` todavía, porque sería un no-op silencioso. Ese fue un problema real en este proyecto.
+
 Subir el frontend (Terraform no lo hace):
 
 ```bash
@@ -48,9 +56,23 @@ Necesita las variables de repositorio `AWS_ROLE_ARN` y `TF_STATE_BUCKET`, el sec
 
 El plan gratuito de GitHub no permite required reviewers en repos privados. El environment existe sin reglas; la protección real es que el workflow es manual, solo corre desde `main` y `destroy` pide confirmación. Si el repo pasa a público o a un plan pago, se pueden agregar reviewers.
 
+## Destruir
+
+```fish
+gh workflow run infrastructure \
+  --repo bulletformyvalentinefan/yourspotify \
+  -f action=destroy \
+  -f confirm=destroy
+```
+
+El workflow construye el zip (necesario para `filebase64sha256`), hace `plan -destroy` y `apply`. El bucket del sitio tiene `force_destroy = true`, así que borra objetos y versiones. CloudFront es lo que más tarda.
+
+Antes de destruir, el workflow verifica que `terraform state list` no esté vacío. Si el state está vacío, aborta en vez de reportar “No changes” con recursos todavía vivos.
+
 ## Notas
 
 - El backend S3 usa `use_lockfile = true`; no hace falta DynamoDB.
 - El TTL de `/api/*` es 300 s, menor a los 15 min que dura el token del preview de Deezer.
 - Sin dominio propio: CloudFront usa su certificado por defecto.
 - El endpoint de API Gateway es público; CloudFront es la entrada normal, no la única posible.
+- El destroy no toca el bootstrap: state bucket, OIDC, rol de deploy y budget sobreviven.

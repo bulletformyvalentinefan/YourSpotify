@@ -1,3 +1,10 @@
+# Composición de producción.
+#
+# Mismos módulos que local; solo cambian provider, backend, región y valores.
+# Dependencias inferidas por referencias:
+#   s3  -> edge
+#   api -> edge, observability
+
 module "s3" {
   source = "../../modules/s3-bucket"
 

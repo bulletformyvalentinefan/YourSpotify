@@ -1,5 +1,7 @@
+# Entradas del entorno local.
+
 variable "region" {
-  description = "AWS region."
+  description = "AWS region. El emulador usa us-east-1."
   type        = string
   default     = "us-east-1"
 }
@@ -32,7 +34,7 @@ variable "lambda_zip" {
 }
 
 variable "lambda_architecture" {
-  description = "Lambda architecture."
+  description = "Lambda architecture. Local uses x86_64 because the emulator runs on the host."
   type        = string
   default     = "x86_64"
 }

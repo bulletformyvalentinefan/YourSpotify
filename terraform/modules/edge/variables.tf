@@ -1,3 +1,5 @@
+# Entradas del módulo edge.
+
 variable "name_prefix" {
   description = "Prefix for resource names."
   type        = string
@@ -23,12 +25,14 @@ variable "api_domain" {
   type        = string
 }
 
+# Solo el emulador devuelve un path en el endpoint de API Gateway.
 variable "api_origin_path" {
   description = "Path prefix for the API origin. Empty in real AWS."
   type        = string
   default     = ""
 }
 
+# Debe quedar por debajo de los ~15 min que dura el token del preview de Deezer.
 variable "api_cache_ttl" {
   description = "API cache TTL in seconds. Must stay below the 15-minute preview token."
   type        = number

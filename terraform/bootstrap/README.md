@@ -41,4 +41,22 @@ terraform output
 
 - Si el proveedor OIDC de GitHub ya existe en la cuenta, el apply falla. Hay que importarlo o reutilizarlo.
 - El budget existe antes de producción a propósito: protege el primer apply.
-- No destruyas este directorio: el state, el rol y el budget deben sobrevivir a producción.
+- No destruyas este directorio en el flujo normal: el state, el rol y el budget deben sobrevivir a producción.
+- El state de bootstrap es local y no se commitea. Si se pierde, los recursos siguen en AWS y hay que importarlos o borrarlos a mano.
+
+## Destruir todo
+
+1. Destruí producción primero (`infrastructure` → `destroy`).
+2. Verificá que no queden recursos de la app con AWS CLI o la consola.
+3. Para borrar el bootstrap hay que vaciar el state bucket (incluidas las versiones) antes de destruirlo, porque tiene `force_destroy = false`. Después:
+
+```bash
+terraform destroy -auto-approve
+rm -f terraform.tfstate*
+```
+
+También se puede borrar a mano el bucket, el rol, el OIDC provider y el budget, y después eliminar el state local. Las variables de GitHub quedan apuntando a recursos inexistentes; hay que recrearlas si se vuelve a desplegar.
+
+## Lección de state
+
+Después de cada `apply`, verificá `terraform state list`. Un `destroy` que responde “No changes” con recursos todavía existentes significa que el state está vacío o desincronizado: no es que el destroy haya funcionado. En ese caso hay que importar o borrar los recursos huérfanos, no asumir que se limpiaron.

@@ -1,5 +1,7 @@
+# Entradas del entorno de producción.
+
 variable "region" {
-  description = "AWS region."
+  description = "AWS region. Must match the project's home region."
   type        = string
   default     = "us-east-2"
 }
@@ -15,7 +17,7 @@ variable "bucket_prefix" {
 }
 
 variable "force_destroy" {
-  description = "Delete all objects when destroying the bucket. True is safe here because the site is reproducible."
+  description = "Delete all objects and versions when destroying. True is safe because the site is reproducible."
   type        = bool
   default     = true
 }
@@ -26,7 +28,7 @@ variable "lambda_zip" {
 }
 
 variable "lambda_architecture" {
-  description = "Lambda architecture."
+  description = "Lambda architecture. Production uses arm64."
   type        = string
   default     = "arm64"
 }
